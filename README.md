@@ -34,21 +34,6 @@ data-sumber/               Arsip data GeoJSON dan CSV hasil pengolahan
 docs/                      Hasil peta dan dokumentasi
 ```
 
-
-## Konfigurasi aplikasi
-
-1. Di dashboard Supabase, buka **Project Settings → API Keys** (pada tampilan lama dapat bernama **Project Settings → API**).
-2. Salin **Project URL**. URL biasanya berbentuk `https://PROJECT-REF.supabase.co`.
-3. Salin **Publishable key**. Jangan gunakan secret key atau `service_role`.
-4. Buka `config.js` dan isi kedua nilai di dalam tanda kutip:
-
-   ```js
-   const SUPABASE_URL = "https://PROJECT-REF.supabase.co";
-   const SUPABASE_KEY = "sb_publishable_ganti_dengan_key_project";
-   ```
-
-Publishable key digunakan di browser. Keamanan akses data bergantung pada hak akses database dan kebijakan Row Level Security (RLS), bukan pada kerahasiaan publishable key.
-
 ## Data dan keamanan
 
 - Data sekolah bersumber dari OpenStreetMap (ODbL); batas kecamatan bersumber dari OCHA/HDX COD-AB (valid 2020-04-01).
