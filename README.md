@@ -34,26 +34,6 @@ data-sumber/               Arsip data GeoJSON dan CSV hasil pengolahan
 docs/                      Hasil peta dan dokumentasi
 ```
 
-## Persiapan Supabase
-
-1. Buat akun di [Supabase](https://supabase.com/) dan buat project baru.
-2. Setelah project siap, buka **SQL Editor**, lalu klik **New query**.
-3. Buka `sql/schema.sql` dari proyek ini. Salin seluruh isinya, tempel ke SQL Editor, lalu klik **Run**.
-4. Jika schema berhasil, buka **New query** lagi. Salin seluruh isi `sql/seed.sql`, tempel, lalu klik **Run**. Tunggu sampai selesai.
-5. Untuk memastikan data masuk, jalankan query berikut di SQL Editor:
-
-   ```sql
-   select
-     (select count(*) from kecamatan) as kecamatan,
-     (select count(*) from sppg) as sppg,
-     (select count(*) from sekolah) as sekolah;
-   ```
-
-   Jumlah awal yang diharapkan adalah `15 | 21 | 157`.
-
-> **Peringatan:** `sql/schema.sql` menghapus lalu membuat ulang tabel aplikasi. Menjalankannya kembali dapat menghapus data yang tersimpan di tabel tersebut, termasuk SPPG yang ditambahkan lewat aplikasi. Jangan jalankan ulang schema pada database yang berisi data penting.
->
-> Jalankan `seed.sql` setelah schema berhasil dan hanya satu kali pada database kosong. Jika seed gagal setelah sebagian data masuk, jangan terus menekan **Run**; periksa pesan error dan kondisi tabel terlebih dahulu.
 
 ## Konfigurasi aplikasi
 
@@ -68,26 +48,6 @@ docs/                      Hasil peta dan dokumentasi
    ```
 
 Publishable key digunakan di browser. Keamanan akses data bergantung pada hak akses database dan kebijakan Row Level Security (RLS), bukan pada kerahasiaan publishable key.
-
-## Menjalankan di komputer
-
-Jalankan server lokal dari folder proyek, yaitu folder yang berisi `index.html`:
-
-```powershell
-python -m http.server 8000
-```
-
-Buka [http://localhost:8000](http://localhost:8000) di browser. Jangan membuka `index.html` dengan klik dua kali karena aplikasi perlu berjalan melalui server HTTP. Untuk menghentikan server, tekan `Ctrl+C` di terminal.
-
-## Deploy ke GitHub Pages
-
-1. Pastikan isi proyek sudah berada di root repository dan `index.html`, `config.js`, `db.js`, serta folder `lib/` ikut ter-upload.
-2. Buka repository, pilih **Settings → Pages**.
-3. Di bagian **Build and deployment**, pilih **Deploy from a branch**.
-4. Pilih branch `main` dan folder `/(root)`, lalu klik **Save**.
-5. Tunggu deployment selesai. Situs dapat dibuka di [https://satriyoskibidi.github.io/WEBGIS_SPPG/](https://satriyoskibidi.github.io/WEBGIS_SPPG/).
-
-Setiap perubahan yang dikirim ke branch dan folder sumber Pages akan memicu deployment ulang.
 
 ## Data dan keamanan
 
@@ -112,7 +72,4 @@ Setiap perubahan yang dikirim ke branch dan folder sumber Pages akan memicu depl
 ## Anggota Kelompok IK08
 
 - Satriyo Wicaksono - 2417051041
-- M Zhafiq Aindillah Sani - 2417051070
-- M Adeib Syahputra - 2457051006
-
 Universitas Lampung - Mata Kuliah Sistem Informasi Geografis, 2026.
