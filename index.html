@@ -85,7 +85,7 @@
     </div>
 
     <div class="card">
-      <h2>3 &middot; Demo Live: Tambah SPPG</h2>
+      <h2>3 &middot; Skenario Cepat (tidak disimpan)</h2>
       <div class="row"><button id="addMode" class="btn-primary" style="flex:1">+ Aktifkan mode tambah</button></div>
       <div id="addBadge">Klik lokasi di peta untuk menaruh SPPG baru&hellip;</div>
       <div id="addForm" style="display:none;margin-top:8px">
@@ -106,6 +106,23 @@
     </div>
 
     <div class="card">
+      <h2>4 &middot; Kelola Data SPPG <span class="sim" style="background:#bbf7d0;color:#166534">DATABASE</span></h2>
+      <div class="row"><button id="dbAdd" class="btn-primary" style="flex:1">+ Tambah SPPG (klik peta)</button></div>
+      <div id="dbBadge" class="hint" style="display:none;margin-top:6px">Klik lokasi di peta untuk menaruh SPPG baru&hellip;</div>
+      <div id="dbForm" style="display:none;margin-top:8px">
+        <div class="hint" id="dbTitle" style="margin-bottom:4px"></div>
+        <div class="row"><label style="width:78px">Nama</label><input type="text" id="dNama" /></div>
+        <div class="row"><label style="width:78px">Kecamatan</label><input type="text" id="dKec" readonly /></div>
+        <div class="row"><label style="width:78px">Kapasitas</label><input type="number" id="dKap" value="3000" min="0" /></div>
+        <div class="row"><label style="width:78px">Tgl operasi</label><input type="date" id="dTgl" value="2026-10-01" /></div>
+        <div class="row"><label style="width:78px">Status</label><select id="dStatus"><option>Beroperasi</option><option>Belum beroperasi</option><option>Ditutup</option></select></div>
+        <div class="row"><button id="dSave" class="btn-primary" style="flex:1">Simpan ke Database</button><button id="dCancel" class="btn-ghost">Batal</button></div>
+      </div>
+      <div id="dbList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
+      <div class="hint" style="margin-top:6px">Tambah / ubah / hapus langsung tersimpan di database (PostgreSQL + PostGIS), peta &amp; grafik dihitung ulang.</div>
+    </div>
+
+    <div class="card">
       <h2>Legenda &middot; % Sekolah Terlayani</h2>
       <div id="legend"></div>
       <div class="legend-row" style="margin-top:6px"><span style="width:16px;height:16px;border-radius:50%;background:#1e293b;display:inline-block"></span> SPPG aktif (ukuran = beban kapasitas)</div>
@@ -120,17 +137,19 @@
       <div class="row"><input type="checkbox" id="tgKec" checked><label for="tgKec">Koroplet kecamatan</label></div>
       <div class="row"><input type="checkbox" id="tgSppg" checked><label for="tgSppg">Unit SPPG + radius 6&nbsp;km</label></div>
       <div class="row"><input type="checkbox" id="tgSek" checked><label for="tgSek">Sekolah sasaran</label></div>
-      <div class="hint">Sumber: Sekolah = OpenStreetMap; Batas kecamatan = OCHA/HDX COD-AB (valid 2020-04-01); Titik SPPG = digitasi Google Earth + berita.</div>
+      <div class="hint">Data dimuat dari database PostgreSQL/PostGIS (Supabase). Sumber: Sekolah = OpenStreetMap; Batas kecamatan = OCHA/HDX COD-AB (valid 2020-04-01); Titik SPPG = digitasi Google Earth + berita.</div>
     </div>
   </aside>
 </div>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/chart.umd.min.js"></script>
-<script src="data/sppg.js"></script>
-<script src="data/kecamatan.js"></script>
-<script src="data/sekolah.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
 <script>
+async function main(){
+  try{ await loadAll(); }
+  catch(err){ var w=document.getElementById("warn"); w.textContent="Gagal memuat data dari database: "+err.message; w.style.display="block"; throw err; }
 /* ============================================================
    WebGIS Dinamis SPPG - IK08 (versi perbaikan)
    - Semua angka (koroplet, KPI, grafik) dihitung ULANG di browser
@@ -145,7 +164,7 @@ var MONTHS=[["2025-09","Sep 2025"],["2025-10","Okt 2025"],["2025-11","Nov 2025"]
 
 function showWarn(t){var w=document.getElementById("warn");w.textContent=t;w.style.display="block";}
 if(typeof L==="undefined"||typeof DATA_SPPG==="undefined"||typeof DATA_KEC==="undefined"||typeof DATA_SEKOLAH==="undefined"){
-  showWarn("Ada file yang gagal dimuat (Leaflet / data). Pastikan folder lib/ dan data/ ada di samping index.html.");
+  showWarn("Ada file yang gagal dimuat (Leaflet / data). Pastikan folder lib/ tersedia dan konfigurasi Supabase sudah benar.");
   throw new Error("dependency missing");
 }
 var HAS_CHART = (typeof Chart!=="undefined");
@@ -226,7 +245,7 @@ function kecStyle(f){return {color:"#475569",weight:1,fillColor:colFor(cur().per
 var addMode=false;
 var kecLayer=L.geoJSON(DATA_KEC,{pane:"paneKec",style:kecStyle,
   onEachFeature:function(f,ly){
-    ly.on("click",function(){ if(!addMode) toggleKec(f.properties.adm3_name); });
+    ly.on("click",function(){ if(!addMode&&!dbMode) toggleKec(f.properties.adm3_name); });
     ly.bindTooltip(function(){var n=f.properties.adm3_name,v=cur().per[n];return "<b>"+n+"</b><br>"+(v==null?"tidak ada sekolah":v+"% terlayani ("+KEC_N[n]+" sekolah)");},{sticky:true});
   }}).addTo(map);
 function restyleKec(){kecLayer.setStyle(kecStyle);}
@@ -378,9 +397,92 @@ document.getElementById("resetBtn").addEventListener("click",function(){
 function bindToggle(id,layer){document.getElementById(id).addEventListener("change",function(){this.checked?map.addLayer(layer):map.removeLayer(layer);});}
 bindToggle("tgKec",kecLayer);bindToggle("tgSppg",sppgLayer);bindToggle("tgSek",sekLayer);
 
+
+/* ---------- CRUD ke database (Supabase) ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var dbMode=false,dbPending=null,dbTemp=null;
+var dbAddBtn=document.getElementById("dbAdd"),dbBadge=document.getElementById("dbBadge"),dbForm=document.getElementById("dbForm");
+function sppgFromRow(r){return {c:[r.lng,r.lat],id:r.sppg_id,nama:r.nama,kec:r.kecamatan,beban:r.beban_pct,tgl:r.tgl_operasi,added:false};}
+async function refreshSppg(){
+  var rows=await dbSelect("sppg","select=*&order=sppg_id");
+  BASE_SPPG=rows.map(sppgFromRow);
+  recomputeAll();renderAll();renderDbList();
+}
+function setDbMode(on){
+  dbMode=on;dbBadge.style.display=on?"block":"none";
+  if(on){setAddMode(false);map.closePopup();}
+  map.getContainer().style.cursor=(on||addMode)?"crosshair":"";
+  map.getContainer().classList.toggle("adding",on||addMode);
+}
+function closeDbForm(){dbForm.style.display="none";dbPending=null;if(dbTemp){map.removeLayer(dbTemp);dbTemp=null;}}
+dbAddBtn.addEventListener("click",function(){setDbMode(!dbMode);if(!dbMode)closeDbForm();});
+addBtn.addEventListener("click",function(){if(addMode){setDbMode(false);closeDbForm();}});
+map.on("click",function(e){
+  if(!dbMode)return;
+  var kec=kecAt(e.latlng.lng,e.latlng.lat);
+  if(!kec){alert("Titik di luar batas Kabupaten Tulang Bawang. Klik di dalam wilayah.");return;}
+  dbPending={editId:null,lng:e.latlng.lng,lat:e.latlng.lat,kec:kec};
+  document.getElementById("dbTitle").textContent="SPPG baru";
+  document.getElementById("dNama").value="SPPG Baru";
+  document.getElementById("dKec").value=kec;
+  document.getElementById("dKap").value=3000;
+  document.getElementById("dStatus").value="Beroperasi";
+  if(dbTemp)map.removeLayer(dbTemp);
+  dbTemp=L.circleMarker(e.latlng,{radius:9,color:"#16a34a",weight:2,fillColor:"#bbf7d0",fillOpacity:.8,pane:"paneSppg"}).addTo(map);
+  setDbMode(false);dbForm.style.display="block";
+});
+function startEdit(id){
+  var p=BASE_SPPG.find(function(x){return x.id===id;});if(!p)return;
+  setDbMode(false);closeDbForm();
+  dbPending={editId:id,kec:p.kec};
+  document.getElementById("dbTitle").textContent="Ubah "+p.id;
+  document.getElementById("dNama").value=p.nama;
+  document.getElementById("dKec").value=p.kec;
+  document.getElementById("dTgl").value=p.tgl;
+  var rw=(DATA_SPPG.features.find(function(f){return f.properties.sppg_id===id;})||{properties:{}}).properties;
+  document.getElementById("dKap").value=rw.kapasitas||3000;
+  document.getElementById("dStatus").value=rw.status||"Beroperasi";
+  dbForm.style.display="block";map.panTo([p.c[1],p.c[0]]);
+}
+document.getElementById("dCancel").addEventListener("click",closeDbForm);
+document.getElementById("dSave").addEventListener("click",async function(){
+  if(!dbPending)return;
+  var tgl=document.getElementById("dTgl").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl)){alert("Tanggal operasi tidak valid.");return;}
+  var nama=document.getElementById("dNama").value.trim();
+  if(!nama){alert("Nama wajib diisi.");return;}
+  var body={nama:nama,kapasitas:+document.getElementById("dKap").value||3000,tgl_operasi:tgl,tgl_operasi_status:"INPUT",status:document.getElementById("dStatus").value};
+  var btn=this;btn.disabled=true;
+  try{
+    if(dbPending.editId){await dbUpdate("sppg","sppg_id",dbPending.editId,body);}
+    else{body.kecamatan=dbPending.kec;body.lng=dbPending.lng;body.lat=dbPending.lat;await dbInsert("sppg",body);}
+    closeDbForm();
+    var rows=await dbSelect("sppg","select=*&order=sppg_id");   // sinkronkan DATA_SPPG (atribut kapasitas/status)
+    DATA_SPPG.features=rows.map(function(r){return {type:"Feature",geometry:{type:"Point",coordinates:[r.lng,r.lat]},properties:{sppg_id:r.sppg_id,nama:r.nama,kecamatan:r.kecamatan,beban_pct:r.beban_pct,tgl_operasi:r.tgl_operasi,kapasitas:r.kapasitas,status:r.status}};});
+    BASE_SPPG=rows.map(sppgFromRow);recomputeAll();renderAll();renderDbList();
+  }catch(err){alert("Gagal menyimpan: "+err.message);}
+  btn.disabled=false;
+});
+function renderDbList(){
+  var box=document.getElementById("dbList");
+  box.innerHTML=BASE_SPPG.map(function(p){
+    return "<div class='addedItem'><span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' title='"+esc(p.nama)+"'>"+esc(p.id)+" &middot; "+esc(p.nama)+"</span>"+
+      "<span style='white-space:nowrap'><button class='btn-ghost' style='padding:2px 7px;font-size:11px' data-edit='"+esc(p.id)+"'>ubah</button> <button class='btn-x' data-del='"+esc(p.id)+"'>hapus</button></span></div>";}).join("");
+  box.querySelectorAll("[data-edit]").forEach(function(b){b.addEventListener("click",function(){startEdit(this.getAttribute("data-edit"));});});
+  box.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",async function(){
+    var id=this.getAttribute("data-del");
+    if(!confirm("Hapus "+id+" dari database? Tindakan ini permanen."))return;
+    try{await dbDelete("sppg","sppg_id",id);
+      DATA_SPPG.features=DATA_SPPG.features.filter(function(f){return f.properties.sppg_id!==id;});
+      BASE_SPPG=BASE_SPPG.filter(function(x){return x.id!==id;});recomputeAll();renderAll();renderDbList();
+    }catch(err){alert("Gagal menghapus: "+err.message);}});});
+}
+
 /* ---------- init ---------- */
-recomputeAll();setMonth(0);
+recomputeAll();setMonth(0);renderDbList();
 map.fitBounds(kecLayer.getBounds(),{padding:[20,20]});
+}
+main();
 </script>
 </body>
 </html>

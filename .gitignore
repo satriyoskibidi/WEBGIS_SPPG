@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+node_modules/
+# JANGAN pernah commit kunci rahasia (service_role / secret). Kunci anon di config.js memang publik.
+.env
