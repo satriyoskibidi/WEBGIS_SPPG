@@ -23,8 +23,10 @@ Leaflet, Chart.js, JavaScript, Supabase REST API, PostgreSQL, PostGIS, dan GitHu
 
 ```text
 index.html                 Halaman utama aplikasi
+styles.css                 Gaya tampilan aplikasi
 config.js                  Project URL dan publishable key Supabase
 db.js                      Klien REST Supabase dan pemuatan data
+app.js                     Peta, analisis, grafik, dan pengelolaan SPPG
 lib/                       Pustaka Leaflet dan Chart.js
 sql/schema.sql             Tabel, indeks, kebijakan RLS, hak akses, fungsi PostGIS
 sql/seed.sql               Data awal kecamatan, SPPG, dan sekolah

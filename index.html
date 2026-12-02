@@ -5,45 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>WebGIS Dinamis SPPG - Kab. Tulang Bawang (IK08)</title>
 <link rel="stylesheet" href="lib/leaflet.css" />
-<style>
-  :root{ --panel:#fff; --ink:#1e293b; --accent:#b91c1c; --line:#e2e8f0; }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
-  #app{display:flex;height:100vh;width:100vw;overflow:hidden}
-  #map{flex:1;height:100%}
-  #side{width:380px;min-width:380px;height:100%;overflow-y:auto;background:#f8fafc;border-left:1px solid var(--line);padding:14px}
-  h1{font-size:16px;margin:0 0 2px}
-  .sub{font-size:11px;color:#64748b;margin-bottom:10px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .card h2{font-size:12.5px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:#334155}
-  .row{display:flex;align-items:center;gap:8px;margin:6px 0}
-  label{font-size:12px}
-  input[type=range]{width:100%}
-  input[type=text],input[type=number],input[type=date],select{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px}
-  button{cursor:pointer;border:0;border-radius:7px;padding:8px 10px;font-size:12px;font-weight:600}
-  button:disabled{opacity:.5;cursor:not-allowed}
-  .btn-primary{background:var(--accent);color:#fff}
-  .btn-ghost{background:#e2e8f0;color:#1e293b}
-  .btn-play{background:#0ea5e9;color:#fff;min-width:38px}
-  .btn-x{background:#fee2e2;color:#991b1b;padding:2px 7px;font-size:11px}
-  #monthLabel{font-weight:700;color:var(--accent)}
-  .legend-row{display:flex;align-items:center;gap:6px;font-size:11px;margin:2px 0}
-  .swatch{width:16px;height:12px;border:1px solid #94a3b8;display:inline-block}
-  table{width:100%;border-collapse:collapse;font-size:11px}
-  td{padding:2px 4px;border-bottom:1px solid #f1f5f9}
-  .sim{display:inline-block;background:#fde68a;color:#92400e;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;vertical-align:middle}
-  .hint{font-size:10.5px;color:#64748b;line-height:1.4}
-  canvas{max-width:100%}
-  .leaflet-container{background:#dbeafe}
-  #warn{display:none;background:#fee2e2;color:#991b1b;font-size:11px;padding:6px 8px;border-radius:6px;margin-bottom:10px}
-  .adding .leaflet-interactive{pointer-events:none !important}
-  .kpi{display:flex;gap:8px}
-  .kpi div{flex:1;background:#f1f5f9;border-radius:8px;padding:6px 8px;text-align:center}
-  .kpi b{display:block;font-size:16px;color:var(--accent)}
-  .kpi span{font-size:10px;color:#64748b}
-  .sppgItem{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:3px 0;border-bottom:1px solid #f1f5f9}
-  @media(max-width:800px){#app{flex-direction:column}#map{height:55vh;flex:none}#side{width:100%;min-width:0;height:45vh}}
-</style>
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 <div id="app">
@@ -68,7 +30,7 @@
         <button id="playBtn" class="btn-play" title="Putar/berhenti">&#9654;</button>
         <input type="range" id="slider" min="0" max="13" value="0" step="1" />
       </div>
-      <div class="row" style="justify-content:space-between">
+      <div class="row row-spread">
         <span>Periode: <span id="monthLabel">Sep 2025</span></span>
         <span class="hint">akhir bulan</span>
       </div>
@@ -82,29 +44,29 @@
     </div>
 
     <div class="card">
-      <h2>3 &middot; Kelola Data SPPG <span class="sim" style="background:#bbf7d0;color:#166534">DATABASE</span></h2>
-      <div class="row"><button id="dbAdd" class="btn-primary" style="flex:1">+ Tambah SPPG (klik peta)</button></div>
-      <div id="dbBadge" class="hint" style="display:none;margin-top:6px">Klik lokasi di peta untuk menaruh SPPG baru&hellip;</div>
-      <div id="dbForm" style="display:none;margin-top:8px">
-        <div class="hint" id="dbTitle" style="margin-bottom:4px"></div>
-        <div class="row"><label style="width:78px">Nama</label><input type="text" id="dNama" /></div>
-        <div class="row"><label style="width:78px">Kecamatan</label><input type="text" id="dKec" readonly /></div>
-        <div class="row"><label style="width:78px">Kapasitas</label><input type="number" id="dKap" value="3000" min="0" /></div>
-        <div class="row"><label style="width:78px">Tgl operasi</label><input type="date" id="dTgl" value="2026-10-01" /></div>
-        <div class="row"><label style="width:78px">Status</label><select id="dStatus"><option>Beroperasi</option><option>Belum beroperasi</option><option>Ditutup</option></select></div>
-        <div class="row"><button id="dSave" class="btn-primary" style="flex:1">Simpan &amp; Hitung Ulang</button><button id="dCancel" class="btn-ghost">Batal</button></div>
+      <h2>3 &middot; Kelola Data SPPG <span class="sim sim-database">DATABASE</span></h2>
+      <div class="row"><button id="dbAdd" class="btn-primary button-full">+ Tambah SPPG (klik peta)</button></div>
+      <div id="dbBadge" class="hint">Klik lokasi di peta untuk menaruh SPPG baru&hellip;</div>
+      <div id="dbForm">
+        <div class="hint db-title" id="dbTitle"></div>
+        <div class="row"><label class="field-label">Nama</label><input type="text" id="dNama" /></div>
+        <div class="row"><label class="field-label">Kecamatan</label><input type="text" id="dKec" readonly /></div>
+        <div class="row"><label class="field-label">Kapasitas</label><input type="number" id="dKap" value="3000" min="0" /></div>
+        <div class="row"><label class="field-label">Tgl operasi</label><input type="date" id="dTgl" value="2026-10-01" /></div>
+        <div class="row"><label class="field-label">Status</label><select id="dStatus"><option>Beroperasi</option><option>Belum beroperasi</option><option>Ditutup</option></select></div>
+        <div class="row"><button id="dSave" class="btn-primary button-full">Simpan &amp; Hitung Ulang</button><button id="dCancel" class="btn-ghost">Batal</button></div>
       </div>
-      <div id="dbList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
-      <div class="hint" style="margin-top:6px">Tambah / ubah / hapus langsung tersimpan di database (PostgreSQL + PostGIS), peta &amp; grafik dihitung ulang.</div>
+      <div id="dbList"></div>
+      <div class="hint hint-spaced">Tambah / ubah / hapus langsung tersimpan di database (PostgreSQL + PostGIS), peta &amp; grafik dihitung ulang.</div>
     </div>
 
     <div class="card">
       <h2>Legenda &middot; % Sekolah Terlayani</h2>
       <div id="legend"></div>
-      <div class="legend-row" style="margin-top:6px"><span style="width:16px;height:16px;border-radius:50%;background:#1e293b;display:inline-block"></span> SPPG aktif (ukuran = beban kapasitas)</div>
-      <div class="legend-row"><span style="width:16px;height:16px;border-radius:50%;background:#94a3b8;display:inline-block"></span> SPPG belum beroperasi di periode ini</div>
-      <div class="legend-row"><span style="width:10px;height:10px;border-radius:50%;background:#1d4ed8;display:inline-block"></span> Sekolah terlayani &le;6&nbsp;km</div>
-      <div class="legend-row"><span style="width:10px;height:10px;border-radius:50%;background:#dc2626;display:inline-block"></span> Sekolah belum terlayani</div>
+      <div class="legend-row legend-spaced"><span class="legend-marker marker-active"></span> SPPG aktif (ukuran = beban kapasitas)</div>
+      <div class="legend-row"><span class="legend-marker marker-inactive"></span> SPPG belum beroperasi di periode ini</div>
+      <div class="legend-row"><span class="legend-marker marker-served"></span> Sekolah terlayani &le;6&nbsp;km</div>
+      <div class="legend-row"><span class="legend-marker marker-unserved"></span> Sekolah belum terlayani</div>
     </div>
 
     <div class="card">
@@ -121,278 +83,6 @@
 <script src="lib/chart.umd.min.js"></script>
 <script src="config.js"></script>
 <script src="db.js"></script>
-<script>
-async function main(){
-  try{ await loadAll(); }
-  catch(err){ var w=document.getElementById("warn"); w.textContent="Gagal memuat data dari database: "+err.message; w.style.display="block"; throw err; }
-/* ============================================================
-   WebGIS Dinamis SPPG - IK08 (versi perbaikan)
-   - Semua angka (koroplet, KPI, grafik) dihitung ULANG di browser
-     dari: lokasi sekolah + lokasi SPPG + tanggal operasi SPPG.
-   ============================================================ */
-var RADIUS_M = 6000;
-var MONTHS=[["2025-09","Sep 2025"],["2025-10","Okt 2025"],["2025-11","Nov 2025"],["2025-12","Des 2025"],
- ["2026-01","Jan 2026"],["2026-02","Feb 2026"],["2026-03","Mar 2026"],["2026-04","Apr 2026"],
- ["2026-05","Mei 2026"],["2026-06","Jun 2026"],["2026-07","Jul 2026"],["2026-08","Agu 2026"],
- ["2026-09","Sep 2026"],["2026-10","Okt 2026"]];
-
-function showWarn(t){var w=document.getElementById("warn");w.textContent=t;w.style.display="block";}
-if(typeof L==="undefined"||typeof DATA_SPPG==="undefined"||typeof DATA_KEC==="undefined"||typeof DATA_SEKOLAH==="undefined"){
-  showWarn("Ada file yang gagal dimuat (Leaflet / data). Pastikan folder lib/ tersedia dan konfigurasi Supabase sudah benar.");
-  throw new Error("dependency missing");
-}
-var HAS_CHART = (typeof Chart!=="undefined");
-if(!HAS_CHART) showWarn("Chart.js tidak termuat (lib/chart.umd.min.js). Peta tetap jalan, grafik dinonaktifkan.");
-
-/* ---------- peta + basemap ---------- */
-var map=L.map("map",{zoomControl:true}).setView([-4.20,105.45],9);
-var baseEsri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles &copy; Esri'});
-var baseOsm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
-var baseSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics'});
-baseEsri.addTo(map);
-L.control.layers({"Esri Street":baseEsri,"OpenStreetMap":baseOsm,"Citra Satelit":baseSat},null,{position:"topleft"}).addTo(map);
-L.control.scale({imperial:false}).addTo(map);
-map.createPane("paneKec");map.getPane("paneKec").style.zIndex=300;
-map.createPane("paneRad");map.getPane("paneRad").style.zIndex=350;
-map.createPane("paneSek");map.getPane("paneSek").style.zIndex=450;
-map.createPane("paneSppg");map.getPane("paneSppg").style.zIndex=500;
-
-/* ---------- warna koroplet ---------- */
-function colFor(v){
-  if(v==null) return "#f1f5f9";
-  return v>80?"#08519c":v>60?"#3182bd":v>40?"#6baed6":v>20?"#bdd7e7":"#eff3ff";
-}
-(function(){var html="",b=[[80,"#08519c"],[60,"#3182bd"],[40,"#6baed6"],[20,"#bdd7e7"],[0,"#eff3ff"]];
- var lab=["80 - 100","60 - 80","40 - 60","20 - 40","0 - 20"];
- for(var i=0;i<b.length;i++) html+='<div class="legend-row"><span class="swatch" style="background:'+b[i][1]+'"></span>'+lab[i]+' %</div>';
- html+='<div class="legend-row"><span class="swatch" style="background:#f1f5f9"></span>tidak ada sekolah</div>';
- document.getElementById("legend").innerHTML=html;})();
-
-/* ---------- data terurai ---------- */
-var SEK=DATA_SEKOLAH.features.map(function(f){var p=f.properties;return {c:f.geometry.coordinates,kec:p.kecamatan,nama:p.nama||"(tanpa nama)",jenjang:p.jenjang||"-",murid:p.murid_est};});
-var BASE_SPPG=DATA_SPPG.features.map(function(f){var p=f.properties;return {c:f.geometry.coordinates,id:p.sppg_id,nama:p.nama,kec:p.kecamatan,beban:p.beban_pct,tgl:p.tgl_operasi};});
-var kecList=DATA_KEC.features.map(function(f){return f.properties.adm3_name;}).sort();
-var KEC_N={}; DATA_KEC.features.forEach(function(f){KEC_N[f.properties.adm3_name]=SEK.filter(function(s){return s.kec===f.properties.adm3_name;}).length;});
-
-/* ---------- geometri ---------- */
-function hav(a,b){var R=6371000,t=Math.PI/180;
-  var la1=a[1]*t,la2=b[1]*t,dla=(b[1]-a[1])*t,dlo=(b[0]-a[0])*t;
-  var h=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dlo/2)*Math.sin(dlo/2);
-  return 2*R*Math.asin(Math.sqrt(h));}
-function inRing(pt,ring){var x=pt[0],y=pt[1],ins=false;
-  for(var i=0,j=ring.length-1;i<ring.length;j=i++){
-    var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
-    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}
-  return ins;}
-function kecAt(lng,lat){
-  for(var k=0;k<DATA_KEC.features.length;k++){
-    var g=DATA_KEC.features[k].geometry, polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
-    for(var p=0;p<polys.length;p++){
-      if(inRing([lng,lat],polys[p][0])){
-        var hole=false; for(var h=1;h<polys[p].length;h++){if(inRing([lng,lat],polys[p][h])){hole=true;break;}}
-        if(!hole) return DATA_KEC.features[k].properties.adm3_name;}}}
-  return null;}
-
-/* ---------- mesin hitung (dinamis) ---------- */
-function monthEnd(idx){return MONTHS[idx][0]+"-31";}           // perbandingan string ISO, aman
-function activeSppg(idx){
-  var e=monthEnd(idx);
-  return BASE_SPPG.filter(function(p){return p.tgl<=e;});}
-function served(s,list){for(var i=0;i<list.length;i++){if(hav(s.c,list[i].c)<=RADIUS_M)return true;}return false;}
-function coverage(idx){
-  var list=activeSppg(idx),agg={};
-  kecList.forEach(function(k){agg[k]={s:0,t:0};});
-  var sv=0;
-  SEK.forEach(function(s){var ok=served(s,list);s._ok=ok; if(agg[s.kec]){agg[s.kec].t++;if(ok)agg[s.kec].s++;} if(ok)sv++;});
-  var per={};kecList.forEach(function(k){per[k]=agg[k].t?Math.round(agg[k].s/agg[k].t*1000)/10:null;});
-  return {per:per,served:sv,total:SEK.length,pct:SEK.length?Math.round(sv/SEK.length*1000)/10:0,nSppg:list.length,list:list};}
-var COV_BASE=[];
-function recomputeAll(){
-  COV_BASE=MONTHS.map(function(_,i){return coverage(i);});}
-function cur(){return COV_BASE[curIdx];}
-var curIdx=0; recomputeAll();   // hitung dulu sebelum layer dibuat
-
-/* ---------- layer kecamatan ---------- */
-function kecStyle(f){return {color:"#475569",weight:1,fillColor:colFor(cur().per[f.properties.adm3_name]),fillOpacity:0.72};}
-var kecLayer=L.geoJSON(DATA_KEC,{pane:"paneKec",style:kecStyle,
-  onEachFeature:function(f,ly){
-    ly.on("click",function(){ if(!dbMode) toggleKec(f.properties.adm3_name); });
-    ly.bindTooltip(function(){var n=f.properties.adm3_name,v=cur().per[n];return "<b>"+n+"</b><br>"+(v==null?"tidak ada sekolah":v+"% terlayani ("+KEC_N[n]+" sekolah)");},{sticky:true});
-  }}).addTo(map);
-function restyleKec(){kecLayer.setStyle(kecStyle);}
-
-/* ---------- layer sekolah ---------- */
-var sekLayer=L.layerGroup().addTo(map);
-function drawSekolah(){
-  sekLayer.clearLayers(); cur(); // pastikan flag _ok = periode aktif
-  var c=cur(); var list=c.list;
-  SEK.forEach(function(s){
-    var ok=served(s,list), col=ok?"#1d4ed8":"#dc2626";
-    L.circleMarker([s.c[1],s.c[0]],{pane:"paneSek",radius:3.4,color:"#fff",weight:.6,fillOpacity:.95,fillColor:col})
-      .bindPopup("<b>"+s.nama+"</b><br>Jenjang: "+s.jenjang+(s.murid?" &middot; est. murid "+s.murid:"")+"<br>Kec: "+s.kec+"<br>Status 6 km ("+MONTHS[curIdx][1]+"): <b>"+(ok?"Terlayani":"Belum terlayani")+"</b>")
-      .addTo(sekLayer);
-  });
-}
-
-/* ---------- layer SPPG + radius ---------- */
-var sppgLayer=L.layerGroup().addTo(map);
-function drawSppg(){
-  sppgLayer.clearLayers();
-  var e=monthEnd(curIdx);
-  BASE_SPPG.forEach(function(p){
-    var on=p.tgl<=e, col=on?"#1e293b":"#94a3b8";
-    var r=Math.max(5,Math.min(16,4+(p.beban||0)/22));
-    if(on) L.circle([p.c[1],p.c[0]],{pane:"paneRad",radius:RADIUS_M,color:"#2563eb",weight:1.3,dashArray:"6 4",fillColor:"#2563eb",fillOpacity:0.05,interactive:false}).addTo(sppgLayer);
-    L.circleMarker([p.c[1],p.c[0]],{pane:"paneSppg",radius:r,color:"#fff",weight:1.2,fillColor:col,fillOpacity:0.95})
-      .bindPopup("<b>"+p.nama+"</b><br>Kec: "+p.kec+"<br>Beban: "+(p.beban!=null?p.beban+"%":"-")+"<br>Mulai operasi: "+p.tgl+" (SIMULASI)<br>Status periode ini: <b>"+(on?"Aktif":"Belum beroperasi")+"</b>")
-      .addTo(sppgLayer);
-  });
-}
-
-/* ---------- KPI ---------- */
-function updateKpi(){var c=cur();
-  document.getElementById("kSppg").textContent=c.nSppg;
-  document.getElementById("kServed").textContent=c.served+"/"+c.total;
-  document.getElementById("kPct").textContent=c.pct+"%";}
-
-/* ---------- Chart ---------- */
-var chart=null,kecOnChart={},kecColors=["#7c3aed","#ea580c","#0891b2","#db2777","#4d7c0f","#475569"];
-if(HAS_CHART){
-  chart=new Chart(document.getElementById("chart"),{
-    type:"line",
-    data:{labels:MONTHS.map(function(m){return m[1];}),datasets:[
-      {key:"kab",label:"Kabupaten",data:[],borderColor:"#b91c1c",backgroundColor:"#b91c1c",tension:.25,pointRadius:2},
-      {key:"mark",label:"Periode aktif",data:[],borderColor:"#0ea5e9",pointBackgroundColor:"#0ea5e9",pointRadius:0,showLine:false}]},
-    options:{responsive:true,animation:false,scales:{y:{min:0,max:100,title:{display:true,text:"% sekolah terlayani"}}},
-      plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}}}
-  });
-}
-function ds(key){return chart.data.datasets.find(function(d){return d.key===key;});}
-function updateChart(){
-  if(!chart)return;
-  var kab=ds("kab"),mark=ds("mark");
-  kab.data=COV_BASE.map(function(c){return c.pct;});
-  var m=MONTHS.map(function(){return null;}); m[curIdx]=kab.data[curIdx]; mark.data=m;
-  chart.data.datasets.forEach(function(d){ if(d.key==="kec") d.data=MONTHS.map(function(_,i){return COV_BASE[i].per[d.kecName];}); });
-  chart.update("none");
-}
-function toggleKec(name){
-  if(!chart)return;
-  if(kecOnChart[name]){var i=chart.data.datasets.indexOf(kecOnChart[name]);chart.data.datasets.splice(i,1);delete kecOnChart[name];updateChart();return;}
-  var col=kecColors[Object.keys(kecOnChart).length%kecColors.length];
-  var d={key:"kec",kecName:name,label:name,data:[],borderColor:col,backgroundColor:col,borderDash:[4,3],tension:.25,pointRadius:1,spanGaps:true};
-  chart.data.datasets.push(d);kecOnChart[name]=d;updateChart();
-}
-
-/* ---------- render pusat ---------- */
-function renderAll(){restyleKec();drawSppg();drawSekolah();updateKpi();updateChart();}
-
-/* ---------- slider ---------- */
-var slider=document.getElementById("slider"),mLabel=document.getElementById("monthLabel");
-function setMonth(idx){curIdx=idx;slider.value=idx;mLabel.textContent=MONTHS[idx][1];renderAll();}
-slider.addEventListener("input",function(){setMonth(+this.value);});
-var timer=null,playBtn=document.getElementById("playBtn");
-function stopPlay(){if(timer){clearInterval(timer);timer=null;}playBtn.innerHTML="&#9654;";}
-playBtn.addEventListener("click",function(){
-  if(timer){stopPlay();return;}
-  playBtn.innerHTML="&#10073;&#10073;";
-  if(curIdx>=MONTHS.length-1)setMonth(0);
-  timer=setInterval(function(){
-    if(curIdx>=MONTHS.length-1){stopPlay();return;}
-    setMonth(curIdx+1);
-    if(curIdx>=MONTHS.length-1)stopPlay();
-  },800);
-});
-
-/* ---------- toggle layer ---------- */
-function bindToggle(id,layer){document.getElementById(id).addEventListener("change",function(){this.checked?map.addLayer(layer):map.removeLayer(layer);});}
-bindToggle("tgKec",kecLayer);bindToggle("tgSppg",sppgLayer);bindToggle("tgSek",sekLayer);
-
-
-/* ---------- CRUD ke database (Supabase) ---------- */
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-var dbMode=false,dbPending=null,dbTemp=null;
-var dbAddBtn=document.getElementById("dbAdd"),dbBadge=document.getElementById("dbBadge"),dbForm=document.getElementById("dbForm");
-function sppgFromRow(r){return {c:[r.lng,r.lat],id:r.sppg_id,nama:r.nama,kec:r.kecamatan,beban:r.beban_pct,tgl:r.tgl_operasi};}
-async function refreshSppg(){
-  var rows=await dbSelect("sppg","select=*&order=sppg_id");
-  BASE_SPPG=rows.map(sppgFromRow);
-  recomputeAll();renderAll();renderDbList();
-}
-function setDbMode(on){
-  dbMode=on;dbBadge.style.display=on?"block":"none";
-  if(on)map.closePopup();
-  map.getContainer().style.cursor=on?"crosshair":"";
-  map.getContainer().classList.toggle("adding",on);
-}
-function closeDbForm(){dbForm.style.display="none";dbPending=null;if(dbTemp){map.removeLayer(dbTemp);dbTemp=null;}}
-dbAddBtn.addEventListener("click",function(){setDbMode(!dbMode);if(!dbMode)closeDbForm();});
-map.on("click",function(e){
-  if(!dbMode)return;
-  var kec=kecAt(e.latlng.lng,e.latlng.lat);
-  if(!kec){alert("Titik di luar batas Kabupaten Tulang Bawang. Klik di dalam wilayah.");return;}
-  dbPending={editId:null,lng:e.latlng.lng,lat:e.latlng.lat,kec:kec};
-  document.getElementById("dbTitle").textContent="SPPG baru";
-  document.getElementById("dNama").value="SPPG Baru";
-  document.getElementById("dKec").value=kec;
-  document.getElementById("dKap").value=3000;
-  document.getElementById("dStatus").value="Beroperasi";
-  if(dbTemp)map.removeLayer(dbTemp);
-  dbTemp=L.circleMarker(e.latlng,{radius:9,color:"#16a34a",weight:2,fillColor:"#bbf7d0",fillOpacity:.8,pane:"paneSppg"}).addTo(map);
-  setDbMode(false);dbForm.style.display="block";
-});
-function startEdit(id){
-  var p=BASE_SPPG.find(function(x){return x.id===id;});if(!p)return;
-  setDbMode(false);closeDbForm();
-  dbPending={editId:id,kec:p.kec};
-  document.getElementById("dbTitle").textContent="Ubah "+p.id;
-  document.getElementById("dNama").value=p.nama;
-  document.getElementById("dKec").value=p.kec;
-  document.getElementById("dTgl").value=p.tgl;
-  var rw=(DATA_SPPG.features.find(function(f){return f.properties.sppg_id===id;})||{properties:{}}).properties;
-  document.getElementById("dKap").value=rw.kapasitas||3000;
-  document.getElementById("dStatus").value=rw.status||"Beroperasi";
-  dbForm.style.display="block";map.panTo([p.c[1],p.c[0]]);
-}
-document.getElementById("dCancel").addEventListener("click",closeDbForm);
-document.getElementById("dSave").addEventListener("click",async function(){
-  if(!dbPending)return;
-  var tgl=document.getElementById("dTgl").value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl)){alert("Tanggal operasi tidak valid.");return;}
-  var nama=document.getElementById("dNama").value.trim();
-  if(!nama){alert("Nama wajib diisi.");return;}
-  var body={nama:nama,kapasitas:+document.getElementById("dKap").value||3000,tgl_operasi:tgl,tgl_operasi_status:"INPUT",status:document.getElementById("dStatus").value};
-  var btn=this;btn.disabled=true;
-  try{
-    if(dbPending.editId){await dbUpdate("sppg","sppg_id",dbPending.editId,body);}
-    else{body.kecamatan=dbPending.kec;body.lng=dbPending.lng;body.lat=dbPending.lat;await dbInsert("sppg",body);}
-    closeDbForm();
-    var rows=await dbSelect("sppg","select=*&order=sppg_id");   // sinkronkan DATA_SPPG (atribut kapasitas/status)
-    DATA_SPPG.features=rows.map(function(r){return {type:"Feature",geometry:{type:"Point",coordinates:[r.lng,r.lat]},properties:{sppg_id:r.sppg_id,nama:r.nama,kecamatan:r.kecamatan,beban_pct:r.beban_pct,tgl_operasi:r.tgl_operasi,kapasitas:r.kapasitas,status:r.status}};});
-    BASE_SPPG=rows.map(sppgFromRow);recomputeAll();renderAll();renderDbList();
-  }catch(err){alert("Gagal menyimpan: "+err.message);}
-  btn.disabled=false;
-});
-function renderDbList(){
-  var box=document.getElementById("dbList");
-  box.innerHTML=BASE_SPPG.map(function(p){
-    return "<div class='sppgItem'><span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' title='"+esc(p.nama)+"'>"+esc(p.id)+" &middot; "+esc(p.nama)+"</span>"+
-      "<span style='white-space:nowrap'><button class='btn-ghost' style='padding:2px 7px;font-size:11px' data-edit='"+esc(p.id)+"'>ubah</button> <button class='btn-x' data-del='"+esc(p.id)+"'>hapus</button></span></div>";}).join("");
-  box.querySelectorAll("[data-edit]").forEach(function(b){b.addEventListener("click",function(){startEdit(this.getAttribute("data-edit"));});});
-  box.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",async function(){
-    var id=this.getAttribute("data-del");
-    if(!confirm("Hapus "+id+" dari database? Tindakan ini permanen."))return;
-    try{await dbDelete("sppg","sppg_id",id);
-      DATA_SPPG.features=DATA_SPPG.features.filter(function(f){return f.properties.sppg_id!==id;});
-      BASE_SPPG=BASE_SPPG.filter(function(x){return x.id!==id;});recomputeAll();renderAll();renderDbList();
-    }catch(err){alert("Gagal menghapus: "+err.message);}});});
-}
-
-/* ---------- init ---------- */
-recomputeAll();setMonth(0);renderDbList();
-map.fitBounds(kecLayer.getBounds(),{padding:[20,20]});
-}
-main();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
