@@ -3,7 +3,7 @@
 Aplikasi WebGIS untuk melihat sebaran SPPG (dapur Makan Bergizi Gratis), sekolah sasaran, dan cakupan layanan radius 6 km di Kabupaten Tulang Bawang, Lampung. Peta dan analisis ditampilkan di browser, sedangkan data aplikasi disimpan di Supabase (PostgreSQL + PostGIS).
 
 **Repository:** [satriyoskibidi/WEBGIS_SPPG](https://github.com/satriyoskibidi/WEBGIS_SPPG)  
-**Demo GitHub Pages:** [https://satriyoskibidi.github.io/WEBGIS_SPPG/](https://satriyoskibidi.github.io/WEBGIS_SPPG/) *(tersedia setelah GitHub Pages diaktifkan dan deployment selesai)*
+**Demo GitHub Pages:** [https://satriyoskibidi.github.io/WEBGIS_SPPG/](https://satriyoskibidi.github.io/WEBGIS_SPPG/) 
 
 > **Status data:** tanggal operasi SPPG dan beberapa angka merupakan simulasi untuk keperluan tugas. Jangan gunakan sebagai data operasional tanpa verifikasi.
 
