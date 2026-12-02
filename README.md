@@ -15,6 +15,20 @@ Aplikasi WebGIS untuk melihat sebaran SPPG (dapur Makan Bergizi Gratis), sekolah
 - Slider periode bulanan dari September 2025 sampai Oktober 2026.
 - Tambah, ubah, dan hapus SPPG langsung di Supabase; setelah perubahan disimpan, data dimuat ulang dan peta, ringkasan, serta grafik dihitung ulang.
 
+## Tampilan aplikasi
+
+### Peta dan ringkasan cakupan
+
+![Peta WebGIS dan ringkasan cakupan SPPG](docs/screenshots/01-peta.png)
+
+### Slider periode
+
+![Slider periode dan perubahan cakupan pada Oktober 2026](docs/screenshots/02-slider.png)
+
+### Kelola data SPPG
+
+![Form untuk mengubah data SPPG dan menghitung ulang hasil](docs/screenshots/03-crud.png)
+
 ## Teknologi
 
 Leaflet, Chart.js, JavaScript, Supabase REST API, PostgreSQL, PostGIS, dan GitHub Pages.
@@ -31,7 +45,8 @@ lib/                       Pustaka Leaflet dan Chart.js
 sql/schema.sql             Tabel, indeks, kebijakan RLS, hak akses, fungsi PostGIS
 sql/seed.sql               Data awal kecamatan, SPPG, dan sekolah
 data-sumber/               Arsip data GeoJSON dan CSV hasil pengolahan
-docs/                      Hasil peta dan dokumentasi
+docs/peta/                  Hasil peta statis
+docs/screenshots/           Screenshot aplikasi untuk dokumentasi
 ```
 
 ## Persiapan Supabase
