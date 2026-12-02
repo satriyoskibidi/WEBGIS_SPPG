@@ -3,7 +3,7 @@
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var dbMode=false,dbPending=null,dbTemp=null;
 var dbAddBtn=document.getElementById("dbAdd"),dbBadge=document.getElementById("dbBadge"),dbForm=document.getElementById("dbForm");
-function sppgFromRow(r){return {c:[r.lng,r.lat],id:r.sppg_id,nama:r.nama,kec:r.kecamatan,beban:r.beban_pct,tgl:r.tgl_operasi,added:false};}
+function sppgFromRow(r){return {c:[r.lng,r.lat],id:r.sppg_id,nama:r.nama,kec:r.kecamatan,beban:r.beban_pct,tgl:r.tgl_operasi};}
 async function refreshSppg(){
   var rows=await dbSelect("sppg","select=*&order=sppg_id");
   BASE_SPPG=rows.map(sppgFromRow);
@@ -11,13 +11,12 @@ async function refreshSppg(){
 }
 function setDbMode(on){
   dbMode=on;dbBadge.style.display=on?"block":"none";
-  if(on){setAddMode(false);map.closePopup();}
-  map.getContainer().style.cursor=(on||addMode)?"crosshair":"";
-  map.getContainer().classList.toggle("adding",on||addMode);
+  if(on)map.closePopup();
+  map.getContainer().style.cursor=on?"crosshair":"";
+  map.getContainer().classList.toggle("adding",on);
 }
 function closeDbForm(){dbForm.style.display="none";dbPending=null;if(dbTemp){map.removeLayer(dbTemp);dbTemp=null;}}
 dbAddBtn.addEventListener("click",function(){setDbMode(!dbMode);if(!dbMode)closeDbForm();});
-addBtn.addEventListener("click",function(){if(addMode){setDbMode(false);closeDbForm();}});
 map.on("click",function(e){
   if(!dbMode)return;
   var kec=kecAt(e.latlng.lng,e.latlng.lat);
@@ -68,7 +67,7 @@ document.getElementById("dSave").addEventListener("click",async function(){
 function renderDbList(){
   var box=document.getElementById("dbList");
   box.innerHTML=BASE_SPPG.map(function(p){
-    return "<div class='addedItem'><span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' title='"+esc(p.nama)+"'>"+esc(p.id)+" &middot; "+esc(p.nama)+"</span>"+
+    return "<div class='sppgItem'><span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' title='"+esc(p.nama)+"'>"+esc(p.id)+" &middot; "+esc(p.nama)+"</span>"+
       "<span style='white-space:nowrap'><button class='btn-ghost' style='padding:2px 7px;font-size:11px' data-edit='"+esc(p.id)+"'>ubah</button> <button class='btn-x' data-del='"+esc(p.id)+"'>hapus</button></span></div>";}).join("");
   box.querySelectorAll("[data-edit]").forEach(function(b){b.addEventListener("click",function(){startEdit(this.getAttribute("data-edit"));});});
   box.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",async function(){

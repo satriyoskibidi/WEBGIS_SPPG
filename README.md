@@ -13,8 +13,7 @@ Aplikasi WebGIS untuk melihat sebaran SPPG (dapur Makan Bergizi Gratis), sekolah
 - Layer batas kecamatan, SPPG beserta radius layanan 6 km, dan sekolah.
 - Ringkasan cakupan sekolah serta grafik tren per kecamatan.
 - Slider periode bulanan dari September 2025 sampai Oktober 2026.
-- Simulasi penambahan SPPG untuk membandingkan skenario tanpa menyimpan perubahan.
-- Tambah, ubah, dan hapus SPPG langsung di Supabase. Data yang berhasil disimpan akan tersimpan di database.
+- Tambah, ubah, dan hapus SPPG langsung di Supabase; setelah perubahan disimpan, data dimuat ulang dan peta, ringkasan, serta grafik dihitung ulang.
 
 ## Teknologi
 
